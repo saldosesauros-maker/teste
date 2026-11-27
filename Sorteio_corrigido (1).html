@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sorteio Oficial • Rifa da Virada Contábeis UFAC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf8f5;
+      background-image: 
+        radial-gradient(circle at 12% 18%, rgba(212, 175, 55, 0.25) 0%, transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(234, 197, 94, 0.28) 0%, transparent 32%),
+        radial-gradient(circle at 85% 88%, rgba(244, 114, 182, 0.16) 0%, transparent 35%),
+        linear-gradient(180deg, #ffffff 0%, #f5efe6 50%, #efe6d8 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    .font-title { font-family: 'Cinzel', serif; }
+
+    .gold-text {
+      background: linear-gradient(135deg, #996515 0%, #d4af37 35%, #b38728 65%, #7c510e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .glitter-dark {
+      background: linear-gradient(145deg, #27272a 0%, #18181b 50%, #3f3f46 100%);
+      border: 2px solid #d4af37;
+      box-shadow: 0 10px 25px rgba(180, 135, 40, 0.25);
+    }
+
+    .aro-roleta-luxo {
+      background: conic-gradient(
+        from 0deg,
+        #996515,
+        #fde047,
+        #b38728,
+        #fef08a,
+        #7c510e,
+        #eab308,
+        #996515
+      );
+      padding: 18px;
+      border-radius: 9999px;
+      box-shadow:
+        0 20px 50px rgba(24, 24, 27, 0.35),
+        0 0 0 4px #18181b,
+        0 0 0 7px #d4af37,
+        inset 0 2px 6px rgba(255, 255, 255, 0.7),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .aro-interno-escuro {
+      background: #18181b;
+      padding: 6px;
+      border-radius: 9999px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .luz-palco {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      transition: all 0.2s ease;
+    }
+
+    .luz-ativa {
+      background: radial-gradient(circle, #ffffff 10%, #fde047 60%, #f59e0b 100%);
+      box-shadow: 0 0 10px #fde047, 0 0 18px #f59e0b;
+      scale: 1.15;
+    }
+
+    .luz-rosa {
+      background: radial-gradient(circle, #ffffff 10%, #f472b6 65%, #db2777 100%);
+      box-shadow: 0 0 10px #f472b6, 0 0 16px #ec4899;
+    }
+
+    .luz-apagada {
+      background: #451a03;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .btn-gold {
+      background: linear-gradient(90deg, #b38728 0%, #e6c252 50%, #b38728 100%);
+      background-size: 200% auto;
+      color: #18181b;
+      transition: 0.4s;
+      box-shadow: 0 8px 25px rgba(179, 135, 40, 0.4);
+    }
+    .btn-gold:hover:not(:disabled) { background-position: right center; transform: translateY(-2px); }
+    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .gold-foil-corner {
+      background: radial-gradient(circle, rgba(212,175,55,0.45) 0%, rgba(234,197,94,0.15) 50%, transparent 75%);
+    }
+
+    .ponteiro-container {
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+      z-index: 25;
+      margin-bottom: -22px;
+    }
+
+    .centro-emblema {
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fefce8 70%, #fde68a 100%);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.45),
+        0 0 0 4px #18181b,
+        0 0 0 7px #d4af37,
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+  </style>
+</head>
+<body class="pb-12 relative overflow-x-hidden">
+
+  <canvas id="canvas-fogos" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
+
+  <div class="fixed -top-16 -left-16 w-64 h-64 gold-foil-corner pointer-events-none z-0"></div>
+  <div class="fixed -top-16 -right-16 w-64 h-64 gold-foil-corner pointer-events-none z-0"></div>
+
+  <!-- Cabeçalho -->
+  <header class="border-b border-amber-300/60 bg-white/85 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full glitter-dark flex items-center justify-center text-xl">
+          🥂
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+            <span class="text-[11px] uppercase tracking-widest text-pink-600 font-bold">1ª Turma de Ciências Contábeis • UFAC</span>
+          </div>
+          <h1 class="font-title text-xl sm:text-2xl font-black gold-text tracking-wider leading-none mt-0.5">SORTEIO OFICIAL • RIFA DA VIRADA</h1>
+        </div>
+      </div>
+
+      <button onclick="abrirModalHistorico()" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-4 py-2 rounded-full text-xs font-extrabold text-amber-900 shadow-xs transition cursor-pointer">
+        <svg class="w-4 h-4 text-pink-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Histórico (<span id="contador-historico">0</span>/10)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Área Principal da Roleta -->
+  <main class="max-w-4xl mx-auto px-4 pt-6 text-center relative z-10">
+    
+    <!-- Status de Participantes -->
+    <div class="inline-flex items-center gap-2 bg-white/90 border border-amber-300 px-4 py-1.5 rounded-full text-xs font-bold text-stone-700 shadow-xs mb-5">
+      <span id="bolinha-status" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+      <span id="info-participantes">Preparando roleta...</span>
+    </div>
+
+    <!-- Container da Roleta + Contagem Regressiva -->
+    <div class="relative mx-auto w-fit flex flex-col items-center justify-center">
+      <!-- Ponteiro Metálico 3D Superior -->
+      <div class="ponteiro-container">
+        <svg width="44" height="50" viewBox="0 0 44 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradPonteiro" x1="0" y1="0" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="50%" stop-color="#db2777"/>
+              <stop offset="100%" stop-color="#831843"/>
+            </linearGradient>
+            <linearGradient id="gradBordaPonteiro" x1="0" y1="0" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <path d="M22 48L4 14C2 9 6 3 12 3H32C38 3 42 9 40 14L22 48Z" fill="url(#gradPonteiro)" stroke="url(#gradBordaPonteiro)" stroke-width="3"/>
+          <circle cx="22" cy="14" r="5" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- Aro Dourado Externo com Luzes de Palco -->
+      <div id="aro-roleta" class="aro-roleta-luxo">
+        <div id="container-luzes" class="absolute inset-0 pointer-events-none"></div>
+
+        <div class="aro-interno-escuro relative">
+          <canvas id="canvas-roleta" width="380" height="380" class="rounded-full max-w-[82vw] max-h-[82vw] block"></canvas>
+          
+          <div id="centro-roleta" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-24 h-24 rounded-full centro-emblema flex flex-col items-center justify-center">
+              <span id="texto-contagem" class="font-title text-3xl font-black text-zinc-900 leading-none">5s</span>
+              <span id="subtexto-contagem" class="text-[9px] uppercase font-extrabold text-pink-600 tracking-widest mt-1">Pronto</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-7 flex flex-col items-center gap-3">
+      <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer bg-white/80 px-3.5 py-1.5 rounded-full border border-amber-200 shadow-2xs">
+        <input type="checkbox" id="chk-remover-sorteado" checked class="accent-pink-600 w-4 h-4">
+        <span>Não repetir número já sorteado nesta rodada</span>
+      </label>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="btn-girar" onclick="iniciarSorteio()" disabled class="btn-gold font-title text-lg sm:text-xl font-black px-10 py-4 rounded-2xl uppercase tracking-widest cursor-pointer">
+          🎡 Girar Roleta Agora
+        </button>
+        <button onclick="recarregarViaServidor()" title="Recarregar números da planilha" class="bg-white hover:bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold px-4 py-4 rounded-2xl text-xs uppercase tracking-wider cursor-pointer shadow-2xs">
+          ↻ Atualizar
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal do Ganhador -->
+  <div id="modal-ganhador" class="fixed inset-0 bg-zinc-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-7 text-center relative shadow-2xl overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-36 h-36 bg-amber-300/35 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-pink-300/35 rounded-full blur-2xl pointer-events-none"></div>
+
+      <span class="inline-block bg-pink-100 text-pink-700 border border-pink-300 text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full mb-3">
+        🏆 Número Sorteado!
+      </span>
+
+      <div class="w-28 h-28 mx-auto rounded-3xl glitter-dark flex flex-col items-center justify-center mb-4 shadow-xl">
+        <span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Número</span>
+        <span id="win-numero" class="font-title text-4xl font-black text-white tracking-wider">000</span>
+      </div>
+
+      <h2 class="text-xs uppercase tracking-wider text-stone-500 font-bold">Ganhador(a)</h2>
+      <div id="win-comprador" class="font-title text-2xl font-black text-zinc-900 mb-4 leading-tight">
+        ---
+      </div>
+
+      <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 text-left space-y-2.5 text-xs mb-5">
+        <div class="flex justify-between border-b border-amber-200/70 pb-2">
+          <span class="text-stone-500 font-semibold">Vendedor:</span>
+          <span id="win-vendedor" class="font-extrabold text-pink-700">---</span>
+        </div>
+        <div class="flex justify-between border-b border-amber-200/70 pb-2">
+          <span class="text-stone-500 font-semibold">Data da Compra:</span>
+          <span id="win-data" class="font-bold text-zinc-800">---</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-stone-500 font-semibold">Contato:</span>
+          <span id="win-telefone" class="font-extrabold text-emerald-700 text-sm">---</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a id="btn-avisar-wpp" href="#" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow">
+          <span>💬 Avisar no WhatsApp</span>
+        </a>
+        <button onclick="fecharModalGanhador()" class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-extrabold py-3.5 rounded-xl text-xs uppercase tracking-wider cursor-pointer">
+          Fechar Resultado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Histórico dos 10 Últimos Sorteados -->
+  <div id="modal-historico" class="fixed inset-0 bg-zinc-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-2xl w-full p-6 relative shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-amber-200 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] uppercase font-bold tracking-widest text-pink-600">Registro Oficial</span>
+          <h3 class="font-title text-xl font-black text-zinc-900">Últimos 10 Números Sorteados</h3>
+        </div>
+        <button onclick="fecharModalHistorico()" class="text-stone-400 hover:text-zinc-900 text-2xl font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div id="lista-historico" class="overflow-y-auto space-y-2.5 pr-1">
+        <p class="text-xs text-stone-500 text-center py-8">Nenhum sorteio registrado ainda.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let todosParticipantes = [];
+    let participantesAtivos = [];
+    let historicoSorteios = [];
+    let girando = false;
+    let carregandoDados = false;
+    let requisicaoDadosId = 0;
+    let anguloAtual = 0;
+    let passoLuz = 0;
+
+    const CORES_FATIAS = [
+      { bg: "#18181b", bg2: "#27272a", txt: "#fde047" },
+      { bg: "#ffffff", bg2: "#f8fafc", txt: "#18181b" },
+      { bg: "#d4af37", bg2: "#b38728", txt: "#18181b" },
+      { bg: "#fce7f3", bg2: "#fbcfe8", txt: "#be185d" }
+    ];
+
+    function criarLuzesAro() {
+      const container = document.getElementById("container-luzes");
+      if (!container) return;
+      container.innerHTML = "";
+      const totalLuzes = 24;
+      const raioPercent = 47.6;
+
+      for (let i = 0; i < totalLuzes; i++) {
+        const angulo = (i * 2 * Math.PI) / totalLuzes;
+        const x = 50 + raioPercent * Math.cos(angulo);
+        const y = 50 + raioPercent * Math.sin(angulo);
+
+        const luz = document.createElement("span");
+        luz.className = "luz-palco luz-apagada";
+        luz.style.left = `${x}%`;
+        luz.style.top = `${y}%`;
+        container.appendChild(luz);
+      }
+    }
+
+    function atualizarAnimacaoLuzes() {
+      const luzes = document.querySelectorAll(".luz-palco");
+      passoLuz = (passoLuz + 1) % 4;
+
+      luzes.forEach((luz, idx) => {
+        luz.className = "luz-palco";
+        if (girando) {
+          if ((idx + passoLuz) % 2 === 0) {
+            luz.classList.add(idx % 4 === 0 ? "luz-rosa" : "luz-ativa");
+          } else {
+            luz.classList.add("luz-apagada");
+          }
+        } else {
+          if ((idx + passoLuz) % 3 === 0) {
+            luz.classList.add("luz-ativa");
+          } else {
+            luz.classList.add("luz-apagada");
+          }
+        }
+      });
+    }
+
+    setInterval(atualizarAnimacaoLuzes, 320);
+
+
+    function aplicarDadosNaRoleta(res) {
+      const info = document.getElementById("info-participantes");
+      const bolinha = document.getElementById("bolinha-status");
+      const btn = document.getElementById("btn-girar");
+
+      if (!res || res.sucesso !== true || !Array.isArray(res.participantes)) {
+        const mensagem = (res && res.erro) ? res.erro : "O servidor não retornou uma lista válida de participantes.";
+        info.innerText = "Erro ao carregar os participantes: " + mensagem;
+        bolinha.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        btn.disabled = true;
+        participantesAtivos = [];
+        todosParticipantes = [];
+        desenharRoleta();
+        return;
+      }
+
+      todosParticipantes = res.participantes;
+      participantesAtivos = [...todosParticipantes];
+      historicoSorteios = Array.isArray(res.historico) ? res.historico : [];
+
+      atualizarContadorHistorico();
+      atualizarStatusTela();
+      desenharRoleta();
+    }
+
+    /**
+     * A página é servida pelo próprio Google Apps Script (page=sorteio).
+     * Portanto, usa google.script.run em vez de fetch para a URL /exec.
+     * Isso evita redirecionamento/CORS e não depende de ID antigo de implantação.
+     */
+    function recarregarViaServidor() {
+      if (carregandoDados || girando) return;
+
+      if (!window.google || !google.script || !google.script.run) {
+        const info = document.getElementById("info-participantes");
+        const bolinha = document.getElementById("bolinha-status");
+        const btn = document.getElementById("btn-girar");
+        info.innerText = "Esta página precisa ser aberta pelo link do Web App do Google Apps Script (page=sorteio).";
+        bolinha.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        btn.disabled = true;
+        return;
+      }
+
+      carregandoDados = true;
+      const minhaRequisicao = ++requisicaoDadosId;
+      const info = document.getElementById("info-participantes");
+      const bolinha = document.getElementById("bolinha-status");
+      const btn = document.getElementById("btn-girar");
+
+      info.innerText = "Atualizando números vendidos...";
+      bolinha.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+      btn.disabled = true;
+
+      // O timeout evita que a tela permaneça indefinidamente em carregamento.
+      const timeout = setTimeout(() => {
+        if (minhaRequisicao !== requisicaoDadosId) return;
+        carregandoDados = false;
+        info.innerText = "O Google Apps Script demorou para responder. Confira a implantação e tente novamente.";
+        bolinha.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        btn.disabled = true;
+      }, 25000);
+
+      google.script.run
+        .withSuccessHandler(dados => {
+          if (minhaRequisicao !== requisicaoDadosId) return;
+          clearTimeout(timeout);
+          carregandoDados = false;
+          aplicarDadosNaRoleta(dados);
+        })
+        .withFailureHandler(erro => {
+          if (minhaRequisicao !== requisicaoDadosId) return;
+          clearTimeout(timeout);
+          carregandoDados = false;
+          console.error("Falha ao carregar participantes:", erro);
+          const mensagem = erro && erro.message ? erro.message : String(erro || "Erro desconhecido");
+          info.innerText = "Não foi possível carregar os participantes: " + mensagem;
+          bolinha.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+          btn.disabled = true;
+        })
+        .carregarDadosDaRoleta();
+    }
+    function atualizarStatusTela() {
+      const info = document.getElementById("info-participantes");
+      const btn = document.getElementById("btn-girar");
+      const bolinha = document.getElementById("bolinha-status");
+      
+      if (participantesAtivos.length === 0) {
+        info.innerText = "Nenhum número vendido encontrado na planilha.";
+        bolinha.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        btn.disabled = true;
+      } else {
+        info.innerText = `${participantesAtivos.length} número(s) vendido(s) concorrendo na roleta`;
+        bolinha.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+        btn.disabled = false;
+      }
+    }
+
+    function desenharRoleta() {
+      const canvas = document.getElementById("canvas-roleta");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const raio = cx - 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const total = participantesAtivos.length;
+      if (total === 0) {
+        const gradVazio = ctx.createRadialGradient(cx, cy, 20, cx, cy, raio);
+        gradVazio.addColorStop(0, "#ffffff");
+        gradVazio.addColorStop(1, "#efe6d8");
+        ctx.beginPath();
+        ctx.arc(cx, cy, raio, 0, 2 * Math.PI);
+        ctx.fillStyle = gradVazio;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#d4af37";
+        ctx.stroke();
+        return;
+      }
+
+      const arco = (2 * Math.PI) / total;
+
+      for (let i = 0; i < total; i++) {
+        const anguloInicio = anguloAtual + i * arco;
+        const anguloFim = anguloInicio + arco;
+        const estilo = CORES_FATIAS[i % CORES_FATIAS.length];
+
+        const gradFatia = ctx.createRadialGradient(cx, cy, 45, cx, cy, raio);
+        gradFatia.addColorStop(0, estilo.bg);
+        gradFatia.addColorStop(1, estilo.bg2);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, raio, anguloInicio, anguloFim);
+        ctx.closePath();
+        ctx.fillStyle = gradFatia;
+        ctx.fill();
+
+        ctx.lineWidth = total > 60 ? 0.8 : 1.8;
+        ctx.strokeStyle = "#b38728";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(anguloInicio + arco / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = estilo.txt;
+        const fontSize = total > 80 ? 9 : (total > 40 ? 11.5 : 15);
+        ctx.font = `800 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
+        ctx.fillText(participantesAtivos[i].numero, raio - 18, fontSize / 3);
+        ctx.restore();
+
+        if (total <= 120) {
+          const pinoX = cx + (raio - 6) * Math.cos(anguloInicio);
+          const pinoY = cy + (raio - 6) * Math.sin(anguloInicio);
+          ctx.beginPath();
+          ctx.arc(pinoX, pinoY, total > 60 ? 1.8 : 2.8, 0, 2 * Math.PI);
+          ctx.fillStyle = "#fde047";
+          ctx.fill();
+          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = "#78350f";
+          ctx.stroke();
+        }
+      }
+
+      const gradSombra = ctx.createRadialGradient(cx, cy, raio * 0.55, cx, cy, raio);
+      gradSombra.addColorStop(0, "rgba(0, 0, 0, 0)");
+      gradSombra.addColorStop(0.85, "rgba(0, 0, 0, 0.08)");
+      gradSombra.addColorStop(1, "rgba(0, 0, 0, 0.32)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, raio, 0, 2 * Math.PI);
+      ctx.fillStyle = gradSombra;
+      ctx.fill();
+
+      const gradBrilho = ctx.createLinearGradient(0, 0, 0, cy);
+      gradBrilho.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+      gradBrilho.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, raio - 2, Math.PI, 2 * Math.PI);
+      ctx.fillStyle = gradBrilho;
+      ctx.fill();
+    }
+
+    function iniciarSorteio() {
+      if (girando || participantesAtivos.length === 0) return;
+      girando = true;
+      document.getElementById("btn-girar").disabled = true;
+
+      const arrayRandom = new Uint32Array(1);
+      window.crypto.getRandomValues(arrayRandom);
+      const indiceVencedor = arrayRandom[0] % participantesAtivos.length;
+      const vencedor = participantesAtivos[indiceVencedor];
+
+      const total = participantesAtivos.length;
+      const arco = (2 * Math.PI) / total;
+      const anguloTopo = (3 * Math.PI) / 2;
+      const anguloAlvoFatia = anguloTopo - (indiceVencedor * arco + arco / 2);
+      
+      const voltasExtras = 8 * 2 * Math.PI;
+      const anguloInicial = anguloAtual % (2 * Math.PI);
+      let delta = (anguloAlvoFatia - anguloInicial) % (2 * Math.PI);
+      if (delta < 0) delta += 2 * Math.PI;
+      const anguloFinal = anguloAtual + voltasExtras + delta;
+
+      const duracaoMs = 5000;
+      const inicioTempo = performance.now();
+
+      const elContagem = document.getElementById("texto-contagem");
+      const elSub = document.getElementById("subtexto-contagem");
+      elSub.innerText = "Sorteando";
+
+      function animar(agora) {
+        const decorrido = agora - inicioTempo;
+        const progresso = Math.min(decorrido / duracaoMs, 1);
+
+        const segundosRestantes = Math.ceil((duracaoMs - decorrido) / 1000);
+        elContagem.innerText = segundosRestantes > 0 ? `${segundosRestantes}s` : "0s";
+
+        const easeOut = 1 - Math.pow(1 - progresso, 5);
+        anguloAtual = anguloInicial + (anguloFinal - anguloInicial) * easeOut;
+        desenharRoleta();
+
+        if (progresso < 1) {
+          requestAnimationFrame(animar);
+        } else {
+          finalizarSorteio(vencedor);
+        }
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    function finalizarSorteio(vencedor) {
+      girando = false;
+      document.getElementById("texto-contagem").innerText = "🎉";
+      document.getElementById("subtexto-contagem").innerText = "Sorteado!";
+
+      document.getElementById("win-numero").innerText = vencedor.numero;
+      document.getElementById("win-comprador").innerText = vencedor.comprador;
+      document.getElementById("win-vendedor").innerText = vencedor.vendedor;
+      document.getElementById("win-data").innerText = vencedor.dataCompra;
+      document.getElementById("win-telefone").innerText = vencedor.telefone;
+
+      const telLimpo = String(vencedor.telefone).replace(/\D/g, "");
+      const btnWpp = document.getElementById("btn-avisar-wpp");
+      if (telLimpo.length >= 10) {
+        const msg = encodeURIComponent(`Parabéns ${vencedor.comprador}! 🎉 Você ganhou na Rifa da Virada da 1ª Turma de Ciências Contábeis da UFAC com o número ${vencedor.numero}!`);
+        btnWpp.href = `https://wa.me/55${telLimpo}?text=${msg}`;
+        btnWpp.classList.remove("hidden");
+      } else {
+        btnWpp.classList.add("hidden");
+      }
+
+      document.getElementById("modal-ganhador").classList.remove("hidden");
+      document.getElementById("modal-ganhador").classList.add("flex");
+      dispararFogosNativos();
+
+      if (document.getElementById("chk-remover-sorteado").checked) {
+        participantesAtivos = participantesAtivos.filter(p => p.numero !== vencedor.numero);
+      }
+
+      const agoraLocal = new Date().toLocaleString("pt-BR");
+      historicoSorteios.unshift({
+        dataSorteio: agoraLocal,
+        numero: vencedor.numero,
+        comprador: vencedor.comprador,
+        vendedor: vencedor.vendedor,
+        dataCompra: vencedor.dataCompra,
+        telefone: vencedor.telefone
+      });
+      historicoSorteios = historicoSorteios.slice(0, 10);
+      atualizarContadorHistorico();
+
+      // Salva diretamente no Apps Script que está servindo esta própria página.
+      if (!window.google || !google.script || !google.script.run) {
+        console.error("google.script.run não está disponível nesta página.");
+        alert("O resultado foi exibido, mas esta página não conseguiu acessar o Google Apps Script para salvar o histórico.");
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(retorno => {
+          if (Array.isArray(retorno)) {
+            historicoSorteios = retorno;
+            atualizarContadorHistorico();
+          }
+        })
+        .withFailureHandler(erro => {
+          console.error("Erro ao salvar o ganhador:", erro);
+          const mensagem = erro && erro.message ? erro.message : String(erro || "Erro desconhecido");
+          alert("O resultado foi exibido, mas não foi possível salvar no histórico da planilha: " + mensagem);
+        })
+        .salvarGanhadorDaRoleta(vencedor);
+    }
+
+    function fecharModalGanhador() {
+      document.getElementById("modal-ganhador").classList.add("hidden");
+      document.getElementById("modal-ganhador").classList.remove("flex");
+      document.getElementById("texto-contagem").innerText = "5s";
+      document.getElementById("subtexto-contagem").innerText = "Pronto";
+      atualizarStatusTela();
+      desenharRoleta();
+    }
+
+    function dispararFogosNativos() {
+      const canvas = document.getElementById("canvas-fogos");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const cores = ['#d4af37', '#fde047', '#ec4899', '#10b981', '#ffffff', '#f59e0b'];
+      let particulas = [];
+
+      function criarExplosao(x, y) {
+        for (let i = 0; i < 65; i++) {
+          const angulo = (Math.PI * 2 * i) / 65;
+          const velocidade = Math.random() * 6 + 2;
+          particulas.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angulo) * velocidade,
+            vy: Math.sin(angulo) * velocidade,
+            cor: cores[Math.floor(Math.random() * cores.length)],
+            alfa: 1,
+            tamanho: Math.random() * 4 + 2
+          });
+        }
+      }
+
+      criarExplosao(canvas.width * 0.5, canvas.height * 0.35);
+      setTimeout(() => criarExplosao(canvas.width * 0.25, canvas.height * 0.4), 350);
+      setTimeout(() => criarExplosao(canvas.width * 0.75, canvas.height * 0.4), 700);
+
+      function loopFogos() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particulas.forEach((p, idx) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.alfa -= 0.015;
+          if (p.alfa <= 0) {
+            particulas.splice(idx, 1);
+          } else {
+            ctx.globalAlpha = p.alfa;
+            ctx.fillStyle = p.cor;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.tamanho, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (particulas.length > 0) {
+          requestAnimationFrame(loopFogos);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(loopFogos);
+    }
+
+    function atualizarContadorHistorico() {
+      document.getElementById("contador-historico").innerText = historicoSorteios.length;
+    }
+
+    function abrirModalHistorico() {
+      const container = document.getElementById("lista-historico");
+      if (historicoSorteios.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-500 text-center py-8">Nenhum sorteio registrado ainda.</p>`;
+      } else {
+        container.innerHTML = historicoSorteios.map(h => `
+          <div class="bg-amber-50/70 border border-amber-300/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl glitter-dark flex items-center justify-center font-title font-black text-base text-amber-300 shrink-0">
+                ${h.numero}
+              </div>
+              <div>
+                <div class="font-extrabold text-zinc-900 text-sm">${h.comprador}</div>
+                <div class="text-stone-600">Vendedor: <strong class="text-pink-700">${h.vendedor}</strong> • Compra: ${h.dataCompra}</div>
+              </div>
+            </div>
+            <div class="sm:text-right pl-14 sm:pl-0">
+              <div class="font-bold text-emerald-700">${h.telefone}</div>
+              <div class="text-[10px] text-stone-400">Sorteado em ${h.dataSorteio}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("modal-historico").classList.remove("hidden");
+      document.getElementById("modal-historico").classList.add("flex");
+    }
+
+    function fecharModalHistorico() {
+      document.getElementById("modal-historico").classList.add("hidden");
+      document.getElementById("modal-historico").classList.remove("flex");
+    }
+
+    // Inicialização da página hospedada no Google Apps Script.
+    criarLuzesAro();
+    desenharRoleta();
+    atualizarContadorHistorico();
+    recarregarViaServidor();
+  </script>
+</body>
+</html>
